@@ -1,0 +1,807 @@
+Line wrap
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learning Bot - AI Programming Tutor</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+padding: 20px;
+}
+
+.container {
+max-width: 1200px;
+width: 100%;
+background: rgba(255, 255, 255, 0.95);
+border-radius: 20px;
+box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+overflow: hidden;
+display: grid;
+grid-template-columns: 300px 1fr;
+height: 85vh;
+min-height: 700px;
+}
+
+.sidebar {
+background: linear-gradient(180deg, #2c3e50 0%, #3498db 100%);
+color: white;
+padding: 20px;
+overflow-y: auto;
+}
+
+.logo {
+text-align: center;
+margin-bottom: 30px;
+padding-bottom: 20px;
+border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.logo h1 {
+font-size: 24px;
+margin-bottom: 5px;
+background: linear-gradient(45deg, #fff, #e8f4f8);
+-webkit-background-clip: text;
+-webkit-text-fill-color: transparent;
+background-clip: text;
+}
+
+.logo p {
+font-size: 14px;
+opacity: 0.8;
+}
+
+.status-indicator {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 8px;
+margin-top: 15px;
+font-size: 12px;
+padding: 8px;
+border-radius: 15px;
+background: rgba(255, 255, 255, 0.1);
+}
+
+.status-dot {
+width: 8px;
+height: 8px;
+border-radius: 50%;
+background: #e74c3c;
+animation: pulse 2s infinite;
+}
+
+.status-dot.connected {
+background: #2ecc71;
+animation: none;
+}
+
+.level-selector {
+margin: 25px 0;
+padding: 15px;
+background: rgba(255, 255, 255, 0.1);
+border-radius: 15px;
+backdrop-filter: blur(10px);
+}
+
+.level-selector h3 {
+margin-bottom: 15px;
+font-size: 16px;
+text-align: center;
+}
+
+.level-buttons {
+display: flex;
+gap: 8px;
+justify-content: center;
+flex-wrap: wrap;
+}
+
+.level-btn {
+padding: 8px 15px;
+border: 1px solid rgba(255, 255, 255, 0.3);
+background: transparent;
+color: white;
+border-radius: 20px;
+cursor: pointer;
+font-size: 12px;
+transition: all 0.3s ease;
+backdrop-filter: blur(5px);
+}
+
+.level-btn:hover {
+background: rgba(255, 255, 255, 0.1);
+transform: translateY(-2px);
+}
+
+.level-btn.active {
+background: white;
+color: #2c3e50;
+box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+}
+
+.subject-menu {
+list-style: none;
+}
+
+.subject-item {
+margin-bottom: 12px;
+cursor: pointer;
+padding: 15px;
+border-radius: 15px;
+transition: all 0.3s ease;
+background: rgba(255, 255, 255, 0.05);
+backdrop-filter: blur(5px);
+}
+
+.subject-item:hover {
+background: rgba(255, 255, 255, 0.15);
+transform: translateX(8px);
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.subject-item.active {
+background: rgba(255, 255, 255, 0.2);
+border-left: 4px solid #fff;
+box-shadow: 0 8px 25px rgba(255, 255, 255, 0.1);
+}
+
+.subject-name {
+font-weight: bold;
+margin-bottom: 5px;
+font-size: 14px;
+}
+
+.subject-desc {
+font-size: 11px;
+opacity: 0.8;
+line-height: 1.4;
+}
+
+.main-content {
+display: flex;
+flex-direction: column;
+height: 100%;
+}
+
+.header {
+background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+padding: 25px 30px;
+border-bottom: 2px solid #e9ecef;
+box-shadow: 0 2px 20px rgba(0, 0, 0, 0.05);
+}
+
+.header h2 {
+color: #2c3e50;
+margin-bottom: 8px;
+font-size: 24px;
+}
+
+.header p {
+color: #6c757d;
+font-size: 14px;
+line-height: 1.5;
+}
+
+.chat-container {
+flex: 1;
+display: flex;
+flex-direction: column;
+overflow: hidden;
+}
+
+.chat-messages {
+flex: 1;
+padding: 25px 30px;
+overflow-y: auto;
+background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.message {
+margin-bottom: 25px;
+display: flex;
+align-items: flex-start;
+animation: slideIn 0.5s ease;
+}
+
+.message.user {
+flex-direction: row-reverse;
+}
+
+.message-avatar {
+width: 45px;
+height: 45px;
+border-radius: 50%;
+margin: 0 15px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 18px;
+box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.message.bot .message-avatar {
+background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.message.user .message-avatar {
+background: linear-gradient(135deg, #ff6b6b, #667eea);
+}
+
+.message-content {
+max-width: 75%;
+padding: 20px 25px;
+border-radius: 20px;
+position: relative;
+line-height: 1.6;
+}
+
+.message.bot .message-content {
+background: white;
+border: 1px solid #e9ecef;
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.message.user .message-content {
+background: linear-gradient(135deg, #667eea, #764ba2);
+color: white;
+box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+}
+
+.input-container {
+padding: 25px 30px;
+background: white;
+border-top: 2px solid #e9ecef;
+display: flex;
+gap: 15px;
+align-items: flex-end;
+}
+
+.input-wrapper {
+flex: 1;
+position: relative;
+}
+
+#messageInput {
+width: 100%;
+padding: 18px 25px;
+border: 2px solid #e9ecef;
+border-radius: 30px;
+font-size: 16px;
+resize: none;
+outline: none;
+min-height: 55px;
+max-height: 120px;
+transition: all 0.3s ease;
+background: #f8f9fa;
+}
+
+#messageInput:focus {
+border-color: #667eea;
+box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+background: white;
+}
+
+#sendButton {
+padding: 18px 30px;
+background: linear-gradient(135deg, #667eea, #764ba2);
+color: white;
+border: none;
+border-radius: 30px;
+cursor: pointer;
+font-weight: bold;
+font-size: 16px;
+transition: all 0.3s ease;
+min-width: 100px;
+box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+#sendButton:hover:not(:disabled) {
+transform: translateY(-3px);
+box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+}
+
+#sendButton:disabled {
+opacity: 0.6;
+cursor: not-allowed;
+transform: none;
+}
+
+.quick-topics {
+display: flex;
+flex-wrap: wrap;
+gap: 12px;
+margin: 20px 0;
+}
+
+.topic-chip {
+padding: 10px 18px;
+background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+color: #1976d2;
+border-radius: 25px;
+cursor: pointer;
+font-size: 13px;
+font-weight: 500;
+transition: all 0.3s ease;
+border: none;
+box-shadow: 0 2px 10px rgba(25, 118, 210, 0.1);
+}
+
+.topic-chip:hover {
+background: linear-gradient(135deg, #1976d2, #1565c0);
+color: white;
+transform: translateY(-3px);
+box-shadow: 0 5px 20px rgba(25, 118, 210, 0.3);
+}
+
+.loading {
+display: flex;
+align-items: center;
+gap: 15px;
+padding: 20px 25px;
+background: white;
+border-radius: 20px;
+margin-bottom: 25px;
+box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+.loading-text {
+color: #6c757d;
+font-weight: 500;
+}
+
+.loading-dots {
+display: flex;
+gap: 6px;
+}
+
+.loading-dot {
+width: 10px;
+height: 10px;
+border-radius: 50%;
+background: #667eea;
+animation: bounce 1.4s infinite ease-in-out both;
+}
+
+.loading-dot:nth-child(1) { animation-delay: -0.32s; }
+.loading-dot:nth-child(2) { animation-delay: -0.16s; }
+
+.code-block {
+background: #2d3748;
+color: #e2e8f0;
+padding: 20px;
+border-radius: 12px;
+margin: 15px 0;
+font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+overflow-x: auto;
+position: relative;
+box-shadow: 0 5px 20px rgba(45, 55, 72, 0.3);
+}
+
+.code-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 15px;
+padding-bottom: 10px;
+border-bottom: 1px solid #4a5568;
+color: #a0aec0;
+font-size: 12px;
+}
+
+.copy-btn {
+background: #4a5568;
+color: white;
+border: none;
+padding: 6px 12px;
+border-radius: 6px;
+cursor: pointer;
+font-size: 11px;
+transition: all 0.3s ease;
+}
+
+.copy-btn:hover {
+background: #718096;
+}
+
+.error-message {
+background: linear-gradient(135deg, #fee, #fed7d7);
+color: #c53030;
+padding: 15px 20px;
+border-radius: 12px;
+margin: 15px 0;
+border-left: 4px solid #c53030;
+font-weight: 500;
+}
+
+@keyframes slideIn {
+from { opacity: 0; transform: translateY(30px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+0%, 80%, 100% { transform: scale(0); }
+40% { transform: scale(1); }
+}
+
+@keyframes pulse {
+0%, 100% { opacity: 1; }
+50% { opacity: 0.5; }
+}
+
+@media (max-width: 768px) {
+.container {
+grid-template-columns: 1fr;
+grid-template-rows: auto 1fr;
+height: 100vh;
+border-radius: 0;
+}
+.sidebar {
+padding: 20px;
+max-height: 200px;
+}
+.chat-messages {
+padding: 20px;
+}
+.message-content {
+max-width: 90%;
+}
+.input-container {
+padding: 20px;
+}
+}
+
+/* Scrollbar styling */
+.chat-messages::-webkit-scrollbar {
+width: 8px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+background: #f1f1f1;
+border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+background: linear-gradient(135deg, #667eea, #764ba2);
+border-radius: 10px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb:hover {
+background: linear-gradient(135deg, #5a67d8, #6b46c1);
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="sidebar">
+<div class="logo">
+<h1>🤖 Learning Bot</h1>
+<p>Your AI Programming Tutor</p>
+<div class="status-indicator">
+<div class="status-dot" id="statusDot"></div>
+<span id="statusText">Connecting...</span>
+</div>
+</div>
+<div class="level-selector">
+<h3>📚 Your Level</h3>
+<div class="level-buttons">
+<button class="level-btn active" data-level="beginner">Beginner</button>
+<button class="level-btn" data-level="intermediate">Intermediate</button>
+<button class="level-btn" data-level="advanced">Advanced</button>
+</div>
+</div>
+<ul class="subject-menu">
+<li class="subject-item active" data-subject="python">
+<div class="subject-name">🐍 Python Programming</div>
+<div class="subject-desc">General-purpose programming language</div>
+</li>
+<li class="subject-item" data-subject="java">
+<div class="subject-name">☕ Java Programming</div>
+<div class="subject-desc">Object-oriented programming</div>
+</li>
+<li class="subject-item" data-subject="c">
+<div class="subject-name">⚡ C Programming</div>
+<div class="subject-desc">System programming language</div>
+</li>
+<li class="subject-item" data-subject="ml">
+<div class="subject-name">🧠 Machine Learning</div>
+<div class="subject-desc">AI algorithms & intelligent systems</div>
+</li>
+<li class="subject-item" data-subject="dl">
+<div class="subject-name">🚀 Deep Learning</div>
+<div class="subject-desc">Neural networks & deep AI</div>
+</li>
+<li class="subject-item" data-subject="nlp">
+<div class="subject-name">💬 Natural Language Processing</div>
+<div class="subject-desc">Language understanding & AI</div>
+</li>
+</ul>
+</div>
+<div class="main-content">
+<div class="header">
+<h2 id="currentSubject">Python Programming</h2>
+<p id="subjectDescription">Learn Python from basics to advanced concepts with hands-on examples and real-world projects</p>
+</div>
+<div class="chat-container">
+<div class="chat-messages" id="chatMessages">
+<div class="message bot">
+<div class="message-avatar">🤖</div>
+<div class="message-content">
+<p><strong>Hello! Welcome to Learning Bot! 👋</strong></p>
+<p>I'm your dedicated AI tutor, ready to guide you through comprehensive learning in:</p>
+<ul style="margin: 15px 0; padding-left: 20px;">
+<li><strong>🐍 Python</strong> - From basics to advanced concepts</li>
+<li><strong>☕ Java</strong> - Object-oriented programming mastery</li>
+<li><strong>⚡ C</strong> - System programming and memory management</li>
+<li><strong>🧠 Machine Learning</strong> - AI algorithms and models</li>
+<li><strong>🚀 Deep Learning</strong> - Neural networks and advanced AI</li>
+<li><strong>💬 NLP</strong> - Natural language processing</li>
+</ul>
+<p>I'll provide step-by-step explanations, code examples, real-world use cases, and practice exercises tailored to your level. Choose a topic below or ask me anything!</p>
+<div class="quick-topics" id="quickTopics">
+<button class="topic-chip">🔤 Python Basics</button>
+<button class="topic-chip">📊 Data Types</button>
+<button class="topic-chip">🔄 Control Flow</button>
+<button class="topic-chip">🏗️ Functions</button>
+<button class="topic-chip">📦 OOP Concepts</button>
+</div>
+</div>
+</div>
+</div>
+<div class="input-container">
+<div class="input-wrapper">
+<textarea id="messageInput" placeholder="Ask me anything about programming, ML, DL, or NLP..." rows="1"></textarea>
+</div>
+<button id="sendButton">Send</button>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+// Configuration
+const API_BASE_URL = window.location.origin;
+let sessionId = generateSessionId();
+let isTyping = false;
+
+// Comprehensive Syllabus Data Structure
+const syllabusData = {
+python: {
+name: "Python Programming",
+description: "Learn Python from basics to advanced concepts with hands-on examples and real-world projects",
+topics: {
+beginner: [
+"🔤 Python Basics", "📊 Data Types", "🔢 Variables & Constants",
+"🔄 Control Flow", "🔂 Loops", "🏗️ Functions", "📝 String Operations"
+],
+intermediate: [
+"📦 OOP Concepts", "📁 File Handling", "🚨 Exception Handling",
+"📚 Modules & Packages", "🧮 Data Structures", "🔧 Decorators", "🧵 Generators"
+],
+advanced: [
+"🧵 Threading & Multiprocessing", "🔄 Async Programming", "🎯 Context Managers",
+"🔍 Metaclasses", "⚡ Performance Optimization", "🚀 Design Patterns"
+]
+}
+},
+java: {
+name: "Java Programming",
+description: "Master object-oriented programming with Java from fundamentals to enterprise applications",
+topics: {
+beginner: [
+"☕ Java Basics", "📊 Data Types", "🔢 Variables & Operators",
+"🔄 Control Statements", "🏗️ Methods", "📦 Classes & Objects"
+],
+intermediate: [
+"🧬 Inheritance", "🎭 Polymorphism", "🔒 Encapsulation", "🔗 Abstraction",
+"📁 File I/O", "🚨 Exception Handling", "🧵 Collections Framework"
+],
+advanced: [
+"🧵 Multithreading", "🌐 Networking", "💾 JDBC & Database",
+"🌸 Spring Framework", "🔧 Design Patterns", "🚀 JVM & Performance"
+]
+}
+},
+c: {
+name: "C Programming",
+description: "Master system programming and memory management with the C programming language",
+topics: {
+beginner: [
+"⚡ C Basics", "📊 Data Types", "🔢 Variables & Constants",
+"🔄 Control Structures", "🔂 Loops", "🏗️ Functions"
+],
+intermediate: [
+"📍 Pointers", "🗂️ Arrays", "📝 Strings", "🏗️ Structures & Unions",
+"📁 File Handling", "💾 Dynamic Memory Allocation"
+],
+advanced: [
+"🔗 Advanced Pointers", "🌳 Data Structures", "🔧 Preprocessor Directives",
+"📚 System Programming", "🧵 Process Management", "⚡ Optimization Techniques"
+]
+}
+},
+ml: {
+name: "Machine Learning",
+description: "Learn AI algorithms and build intelligent systems from scratch to deployment",
+topics: {
+beginner: [
+"🧠 ML Introduction", "📊 Data Preprocessing", "📈 Supervised Learning",
+"🔍 Linear Regression", "📊 Classification Basics", "🎯 Model Evaluation"
+],
+intermediate: [
+"🌳 Decision Trees", "🌲 Random Forest", "🎯 SVM", "📊 Clustering Algorithms",
+"📉 Dimensionality Reduction", "🔄 Cross Validation", "🎛️ Hyperparameter Tuning"
+],
+advanced: [
+"🧠 Neural Networks", "🔄 Ensemble Methods", "🎯 Feature Engineering",
+"⚡ Model Optimization", "🚀 MLOps & Deployment", "🔧 Advanced Algorithms"
+]
+}
+},
+dl: {
+name: "Deep Learning",
+description: "Master neural networks and build cutting-edge AI applications with deep learning",
+topics: {
+beginner: [
+"🚀 Deep Learning Intro", "🧠 Neural Networks", "⚡ Perceptrons",
+"🔄 Backpropagation", "📊 Loss Functions", "🎯 Activation Functions"
+],
+intermediate: [
+"🏗️ CNN Architecture", "🔄 RNN & LSTM", "🎭 Transfer Learning",
+"📊 Batch Normalization", "🚫 Dropout & Regularization", "🔧 Optimization Algorithms"
+],
+advanced: [
+"🎭 GANs", "🤖 Transformers", "🎯 Attention Mechanisms",
+"🚀 BERT & GPT", "🔧 Model Deployment", "⚡ Distributed Training"
+]
+}
+},
+nlp: {
+name: "Natural Language Processing",
+description: "Build intelligent text processing and language understanding systems",
+topics: {
+beginner: [
+"💬 NLP Introduction", "🔤 Text Preprocessing", "📊 Tokenization",
+"🔍 Text Analysis", "📈 Sentiment Analysis", "🏷️ POS Tagging"
+],
+intermediate: [
+"📊 N-grams & Language Models", "🔍 TF-IDF & Vector Space", "🎯 Named Entity Recognition",
+"📝 Text Classification", "🌍 Word Embeddings", "🔄 Sequence Models"
+],
+advanced: [
+"🤖 Transformers & Attention", "🧠 BERT & RoBERTa", "🎭 GPT Models",
+"💬 Chatbots & Dialogue Systems", "🌐 Machine Translation", "🚀 LLM Fine-tuning"
+]
+}
+}
+};
+
+// State management
+let currentSubject = 'python';
+let currentLevel = 'beginner';
+let conversationHistory = [];
+
+// DOM elements
+const chatMessages = document.getElementById('chatMessages');
+const messageInput = document.getElementById('messageInput');
+const sendButton = document.getElementById('sendButton');
+const subjectItems = document.querySelectorAll('.subject-item');
+const levelButtons = document.querySelectorAll('.level-btn');
+const currentSubjectTitle = document.getElementById('currentSubject');
+const subjectDescription = document.getElementById('subjectDescription');
+const quickTopics = document.getElementById('quickTopics');
+const statusDot = document.getElementById('statusDot');
+const statusText = document.getElementById('statusText');
+
+// Initialize the app
+function initializeApp() {
+updateSubjectDisplay();
+updateQuickTopics();
+setupEventListeners();
+checkServerConnection();
+// Auto-resize textarea
+messageInput.addEventListener('input', function() {
+this.style.height = 'auto';
+this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+});
+}
+
+// Check server connection
+async function checkServerConnection() {
+try {
+const response = await fetch(`${API_BASE_URL}/api/health`);
+if (response.ok) {
+updateConnectionStatus(true);
+} else {
+updateConnectionStatus(false);
+}
+} catch (error) {
+updateConnectionStatus(false);
+}
+}
+
+// Update connection status
+function updateConnectionStatus(connected) {
+if (connected) {
+statusDot.classList.add('connected');
+statusText.textContent = 'Connected';
+} else {
+statusDot.classList.remove('connected');
+statusText.textContent = 'Disconnected';
+}
+}
+
+// Generate unique session ID
+function generateSessionId() {
+return 'session_' + Math.random().toString(36).substr(2, 9) + '_' + Date.now();
+}
+
+// Event listeners
+function setupEventListeners() {
+// Subject selection
+subjectItems.forEach(item => {
+item.addEventListener('click', () => {
+subjectItems.forEach(i => i.classList.remove('active'));
+item.classList.add('active');
+currentSubject = item.dataset.subject;
+updateSubjectDisplay();
+updateQuickTopics();
+addBotMessage(`Great choice! Let's explore ${syllabusData[currentSubject].name} together! 🚀\n\nI can help you with everything from basic concepts to advanced topics. What would you like to start with?`);
+});
+});
+
+// Level selection
+levelButtons.forEach(btn => {
+btn.addEventListener('click', () => {
+levelButtons.forEach(b => b.classList.remove('active'));
+btn.classList.add('active');
+currentLevel = btn.dataset.level;
+updateQuickTopics();
+addBotMessage(`Perfect! I've adjusted my teaching approach for **${currentLevel}** level. Let's dive deep into ${syllabusData[currentSubject].name}! 💪`);
+});
+});
+
+// Send message
+sendButton.addEventListener('click', sendMessage);
+messageInput.addEventListener('keypress', (e) => {
+if (e.key === 'Enter' && !e.shiftKey) {
+e.preventDefault();
+sendMessage();
+}
+});
+
+// Quick topic selection
+document.addEventListener('click', (e) => {
+if (e.target.classList.contains('topic-chip')) {
+const topic = e.target.textContent;
+messageInput.value = `Explain ${topic} in detail with examples`;
+sendMessage();
+}
+});
+}
+
+// Update subject display
+function updateSubjectDisplay() {
+const subject = syllabusData[currentSubject];
+currentSubjectTitle.textContent = subject.name;
+subjectDescription.textContent = subject.description;
+}
+
+// Update quick topics based on current subject and level
+function updateQuickTopics() {
+const topics = syllabusData[currentSubject].topics[currentLevel];
+quickTopics.innerHTML = '';
+topics.forEach(topic => {
+const chip = document.createElement
